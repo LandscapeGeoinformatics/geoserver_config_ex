@@ -96,6 +96,46 @@ defmodule GeoserverConfig.WorkspacesTest do
     end
   end
 
+  describe "delete_workspace/3 with recurse" do
+    test "sends ?recurse=true and returns {:ok, name}" do
+      Req.Test.stub(__MODULE__, fn conn ->
+        assert conn.method == "DELETE"
+        assert conn.request_path == "/geoserver/rest/workspaces/full_ws"
+        assert conn.query_string == "recurse=true"
+
+        conn
+        |> Plug.Conn.put_resp_content_type("application/json")
+        |> Plug.Conn.send_resp(200, "")
+      end)
+
+      assert {:ok, "full_ws"} =
+               Workspaces.delete_workspace(test_conn(__MODULE__), "full_ws", recurse: true)
+    end
+
+    test "sends no query string without the option" do
+      Req.Test.stub(__MODULE__, fn conn ->
+        assert conn.query_string == ""
+
+        conn
+        |> Plug.Conn.put_resp_content_type("application/json")
+        |> Plug.Conn.send_resp(200, "")
+      end)
+
+      assert {:ok, "ws"} = Workspaces.delete_workspace(test_conn(__MODULE__), "ws", [])
+    end
+
+    test "returns an http error on failure" do
+      Req.Test.stub(__MODULE__, fn conn ->
+        conn
+        |> Plug.Conn.put_resp_content_type("application/json")
+        |> Plug.Conn.send_resp(403, Jason.encode!(%{"error" => "not empty"}))
+      end)
+
+      assert {:error, {:http_error, 403, _}} =
+               Workspaces.delete_workspace(test_conn(__MODULE__), "ws", recurse: true)
+    end
+  end
+
   describe "update_workspace/3" do
     test "returns {:ok, new_name} on 200" do
       Req.Test.stub(__MODULE__, fn conn ->

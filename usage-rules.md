@@ -56,6 +56,8 @@ names = Enum.map(results, & &1["name"])
 
 - `GeoserverConfig` — facade, delegates to submodules
 - `GeoserverConfig.Connection` — connection struct
+- `GeoserverConfig.About` — server version and connection check
+- `GeoserverConfig.Layers` — list/get/delete published layers
 - `GeoserverConfig.Workspaces` — workspace CRUD
 - `GeoserverConfig.Datastores` — datastore CRUD (shapefile, geopkg, postgis, wfs)
 - `GeoserverConfig.FeatureTypes` — vector layer CRUD
@@ -201,6 +203,24 @@ GeoserverConfig.LayerGroups.remove_layer_from_group(conn, "group", "ws:layer")
 When creating or updating layer groups, ensure the number of `<published>` entries
 equals the number of `<style>` entries. The `add_layer_to_group` and
 `remove_layer_from_group` functions handle this automatically.
+
+## About and layers
+
+```elixir
+# {:ok, %{"GeoServer" => "2.24.1", "GeoTools" => "30.1", ...}}
+{:ok, versions} = GeoserverConfig.version(conn)
+:ok = GeoserverConfig.ping(conn)
+
+{:ok, layers} = GeoserverConfig.list_layers(conn)          # all layers
+{:ok, layers} = GeoserverConfig.list_layers(conn, ws)      # one workspace
+{:ok, layer} = GeoserverConfig.get_layer(conn, ws, "my layer")
+{:ok, layer} = GeoserverConfig.delete_layer(conn, ws, "my layer", recurse: true)
+```
+
+Layer and workspace names are percent-encoded in the path (`"my layer"` becomes
+`my%20layer`); pass them unencoded. `delete_layer/4` and
+`Workspaces.delete_workspace/3` take a keyword list; `recurse: true` adds
+`?recurse=true`, needed to delete a non-empty workspace.
 
 ## Cleanup patterns
 

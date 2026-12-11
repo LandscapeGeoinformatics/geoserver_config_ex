@@ -102,16 +102,24 @@ defmodule GeoserverConfig.Workspaces do
   @doc """
   Deletes an existing workspace from GeoServer.
 
+  ## Options
+
+    - `:recurse` — if `true`, also deletes all contained resources (default: `false`)
+
   ## Returns
 
     - `{:ok, workspace_name}` on success
     - `{:error, {:http_error, status, body}}` on failure
     - `{:error, {:request_failed, message}}` on transport error
   """
-  def delete_workspace(%Connection{} = conn, workspace_name) do
+  def delete_workspace(%Connection{} = conn, workspace_name, opts \\ []) do
     url = "#{conn.base_url}/workspaces/#{workspace_name}"
+    params = if Keyword.get(opts, :recurse), do: [params: [recurse: "true"]], else: []
 
-    case Req.delete(url, Connection.req_opts(conn) ++ [headers: [{"Accept", "application/json"}]]) do
+    case Req.delete(
+           url,
+           Connection.req_opts(conn) ++ params ++ [headers: [{"Accept", "application/json"}]]
+         ) do
       {:ok, %Req.Response{status: 200}} ->
         {:ok, workspace_name}
 

@@ -25,12 +25,22 @@ defmodule GeoserverConfig do
   alias GeoserverConfig.{Workspaces, Datastores, Coveragestores, Coverages}
   alias GeoserverConfig.{Styles, StyleAssignToLayer, LayerGroups, FeatureTypes}
 
+  # About
+  defdelegate version(conn), to: GeoserverConfig.About
+  defdelegate ping(conn), to: GeoserverConfig.About
+
   # Workspaces
   defdelegate fetch_workspaces(conn), to: Workspaces
   defdelegate get_workspace(conn, workspace_name), to: Workspaces
   defdelegate create_workspace(conn, workspace_name), to: Workspaces
-  defdelegate delete_workspace(conn, workspace_name), to: Workspaces
+  defdelegate delete_workspace(conn, workspace_name, opts \\ []), to: Workspaces
   defdelegate update_workspace(conn, old_workspace_name, new_workspace_name), to: Workspaces
+
+  # Layers
+  defdelegate list_layers(conn), to: GeoserverConfig.Layers
+  defdelegate list_layers(conn, workspace), to: GeoserverConfig.Layers
+  defdelegate get_layer(conn, workspace, layer), to: GeoserverConfig.Layers
+  defdelegate delete_layer(conn, workspace, layer, opts \\ []), to: GeoserverConfig.Layers
 
   # Feature types (vector layers) - also available under FeatureTypes module
   def list_featuretypes(conn, workspace, datastore, list) do
