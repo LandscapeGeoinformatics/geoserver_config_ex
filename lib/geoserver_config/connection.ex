@@ -174,6 +174,23 @@ defmodule GeoserverConfig.Connection do
     ]
   end
 
+  @doc """
+  Builds a request URL from `base_url` and path segments.
+
+  Each segment is percent-encoded, so names containing spaces or slashes are safe.
+
+  ## Example
+
+      iex> conn = GeoserverConfig.Connection.new("http://localhost:8080/geoserver/rest", "admin", "geoserver")
+      iex> GeoserverConfig.Connection.url(conn, ["workspaces", "my ws", "layers"])
+      "http://localhost:8080/geoserver/rest/workspaces/my%20ws/layers"
+  """
+  def url(%__MODULE__{base_url: base_url}, segments) when is_list(segments) do
+    Enum.reduce(segments, base_url, fn segment, acc ->
+      acc <> "/" <> URI.encode(to_string(segment), &URI.char_unreserved?/1)
+    end)
+  end
+
   defp fetch_required!(config, field, app, key) do
     case config[field] do
       nil ->

@@ -84,7 +84,39 @@ conn = GeoserverConfig.Connection.from_env(prefix: "STAGING_GEOSERVER")
 {:ok, "old_ws"} = GeoserverConfig.Workspaces.delete_workspace(conn, "old_ws")
 ```
 
+**Delete a non-empty workspace** (`recurse: true` sends `?recurse=true`; GeoServer refuses otherwise):
+
+```elixir
+{:ok, "old_ws"} = GeoserverConfig.Workspaces.delete_workspace(conn, "old_ws", recurse: true)
+```
+
 > Note: GeoServer may reject workspace renames depending on its version and configuration.
+
+## Server Version and Connection Check
+
+```elixir
+{:ok, %{"GeoServer" => "2.24.1", "GeoTools" => "30.1", "GeoWebCache" => "1.24.1"}} =
+  GeoserverConfig.About.version(conn)
+
+# :ok when the server answers, otherwise the error from version/1
+:ok = GeoserverConfig.About.ping(conn)
+```
+
+## Layer Operations
+
+Layers are the published resources (vector and raster) of a workspace. Names are
+percent-encoded in the request path, so names containing spaces work.
+
+```elixir
+# All layers, or only those of one workspace (always a list, [] when empty)
+{:ok, layers} = GeoserverConfig.Layers.list_layers(conn)
+{:ok, layers} = GeoserverConfig.Layers.list_layers(conn, "workspace_name")
+
+{:ok, layer} = GeoserverConfig.Layers.get_layer(conn, "workspace_name", "my_layer")
+
+# recurse: true sends ?recurse=true
+{:ok, layer} = GeoserverConfig.Layers.delete_layer(conn, "workspace_name", "my_layer", recurse: true)
+```
 
 ## Datastore Operations
 
